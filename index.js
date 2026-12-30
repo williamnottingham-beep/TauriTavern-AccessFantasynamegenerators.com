@@ -68,6 +68,10 @@
             if (/^https?:\/\//i.test(trimmed)) {
                 const parsed = new URL(trimmed);
                 const host = parsed.hostname.toLowerCase();
+                if ((host === 'www.google.com' || host === 'google.com') && parsed.pathname === '/url') {
+                    const target = parsed.searchParams.get('q') || parsed.searchParams.get('url');
+                    return target ? normalizeFngUrl(target) : null;
+                }
                 if (host !== 'www.fantasynamegenerators.com' && host !== 'fantasynamegenerators.com') {
                     return null;
                 }
@@ -78,7 +82,18 @@
                 return null;
             }
 
-            const cleanPath = trimmed.replace(/^\/+/, '');
+            let cleanPath = trimmed
+                .replace(/^(?:www\.)?fantasynamegenerators\.com\s*(?:>|\/)\s*/i, '')
+                .replace(/^\/+/, '');
+
+            if (!cleanPath) {
+                return DEFAULT_URL;
+            }
+
+            if (!/[/?#]/.test(cleanPath) && !/\.[a-z0-9]{1,6}$/i.test(cleanPath)) {
+                cleanPath = `${cleanPath.toLowerCase().replace(/\s+/g, '-')}.php`;
+            }
+
             return `${BASE_ORIGIN}/${cleanPath}`;
         } catch {
             return null;
@@ -283,8 +298,14 @@
         minBtn.title = 'Minimize / Restore';
         minBtn.appendChild(createIcon('fa-solid fa-window-minimize'));
         minBtn.addEventListener('click', () => {
-            panel.classList.toggle('fng-minimized');
-            clampPanelToViewport(panel);
+            if (!panel.classList.contains('fng-minimized')) {
+                persistPanelBounds(panel);
+                panel.classList.add('fng-minimized');
+                clampPanelToViewport(panel);
+            } else {
+                panel.classList.remove('fng-minimized');
+                applySavedBounds(panel);
+            }
         });
 
         const closeBtn = document.createElement('button');
@@ -329,12 +350,21 @@
         urlInput.id = 'fng-url-input';
         urlInput.type = 'text';
         urlInput.className = 'text_pole fng-url-input';
-        urlInput.placeholder = 'Enter page path (e.g. elf-names.php) or FNG URL...';
+        urlInput.placeholder = 'Path, slug (e.g. english-renaissance-names), or drop link here...';
         urlInput.value = settings.lastUrl;
         urlInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 navigatePanel(urlInput.value);
+            }
+        });
+        urlInput.addEventListener('drop', (e) => {
+            const dropped = e.dataTransfer?.getData('text/uri-list') || e.dataTransfer?.getData('text/plain');
+            if (!dropped) return;
+            const firstLine = dropped.split(/\r?\n/).find((line) => line && !line.startsWith('#'));
+            if (firstLine && normalizeFngUrl(firstLine)) {
+                e.preventDefault();
+                navigatePanel(firstLine);
             }
         });
 
@@ -393,7 +423,7 @@
             notice.style.display = 'none';
         }
         const noticeText = document.createElement('span');
-        noticeText.textContent = 'Live site loaded in iframe. If blank or blocked by Cloudflare / X-Frame-Options, click "Popup Window" above.';
+        noticeText.textContent = 'Tip: Search results open in new tabs (blocked in frames). Drag a result onto the address bar or type its slug (e.g. english-renaissance-names), or use "Popup Window".';
         const noticeClose = document.createElement('button');
         noticeClose.type = 'button';
         noticeClose.className = 'fng-notice-close';
@@ -418,7 +448,70 @@
 
         iframeWrap.appendChild(iframe);
 
-        panel.append(header, toolbar, bookmarksBar, notice, iframeWrap);
+        const fabBtn = document.createElement('button');
+        fabBtn.id = 'fng-minimized-fab';
+        fabBtn.type = 'button';
+        fabBtn.className = 'fng-minimized-fab';
+        fabBtn.title = 'Restore Fantasy Name Generators (drag to move)';
+        fabBtn.setAttribute('aria-label', 'Restore Fantasy Name Generators');
+        fabBtn.appendChild(createIcon('fa-solid fa-dice-d20'));
+
+        let fabDragging = false;
+        let fabMoved = false;
+        let fabStartX = 0;
+        let fabStartY = 0;
+        let fabOffsetX = 0;
+        let fabOffsetY = 0;
+
+        fabBtn.addEventListener('pointerdown', (e) => {
+            fabDragging = true;
+            fabMoved = false;
+            fabStartX = e.clientX;
+            fabStartY = e.clientY;
+            const rect = panel.getBoundingClientRect();
+            fabOffsetX = e.clientX - rect.left;
+            fabOffsetY = e.clientY - rect.top;
+            fabBtn.setPointerCapture(e.pointerId);
+        });
+
+        fabBtn.addEventListener('pointermove', (e) => {
+            if (!fabDragging) return;
+            if (!fabMoved && Math.hypot(e.clientX - fabStartX, e.clientY - fabStartY) > 5) {
+                fabMoved = true;
+                panel.classList.add('fng-dragging');
+            }
+            if (!fabMoved) return;
+            const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+            const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+            panel.style.left = `${Math.min(Math.max(0, e.clientX - fabOffsetX), maxLeft)}px`;
+            panel.style.top = `${Math.min(Math.max(0, e.clientY - fabOffsetY), maxTop)}px`;
+        });
+
+        const stopFab = (e) => {
+            if (!fabDragging) return;
+            fabDragging = false;
+            panel.classList.remove('fng-dragging');
+            try {
+                fabBtn.releasePointerCapture(e.pointerId);
+            } catch {
+                // Ignore if already released
+            }
+            if (!fabMoved && e.type === 'pointerup') {
+                panel.classList.remove('fng-minimized');
+                applySavedBounds(panel);
+            }
+        };
+
+        fabBtn.addEventListener('pointerup', stopFab);
+        fabBtn.addEventListener('pointercancel', stopFab);
+        fabBtn.addEventListener('click', (e) => {
+            if (e.detail === 0) {
+                panel.classList.remove('fng-minimized');
+                applySavedBounds(panel);
+            }
+        });
+
+        panel.append(header, toolbar, bookmarksBar, notice, iframeWrap, fabBtn);
         document.body.appendChild(panel);
 
         applySavedBounds(panel);
@@ -458,9 +551,14 @@
         settings.lastUrl = normalized;
         saveSettings();
 
+        const wasMinimized = panel.classList.contains('fng-minimized');
         panel.classList.remove('fng-minimized');
         panel.style.display = 'flex';
-        clampPanelToViewport(panel);
+        if (wasMinimized) {
+            applySavedBounds(panel);
+        } else {
+            clampPanelToViewport(panel);
+        }
     }
 
     function openPanel(optionalUrl = null) {
@@ -475,9 +573,14 @@
             return;
         }
 
+        const wasMinimized = panel.classList.contains('fng-minimized');
         panel.classList.remove('fng-minimized');
         panel.style.display = 'flex';
-        clampPanelToViewport(panel);
+        if (wasMinimized) {
+            applySavedBounds(panel);
+        } else {
+            clampPanelToViewport(panel);
+        }
 
         if (optionalUrl || !iframe.getAttribute('src')) {
             navigatePanel(targetUrl);
