@@ -5,50 +5,204 @@
     padding: 8px;
     margin-top: 4px;
     border-top: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15));
-    min-width: 240px;
+    width: 280px;
+    max-width: 100%;
+    box-sizing: border-box;
     cursor: default;
 }
 
 #fng_wand_container .fng_header {
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: space-between;
     font-weight: 600;
     font-size: 0.9em;
-    opacity: 0.9;
+    opacity: 0.92;
 }
 
-#fng_wand_container .fng_controls {
+#fng_wand_container .fng_count_badge {
+    font-size: 0.78em;
+    font-weight: 400;
+    opacity: 0.65;
+}
+
+#fng_genre_btn {
+    width: 100%;
     display: flex;
-    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    margin: 0;
+    font-size: 0.86em;
+    text-align: left;
 }
 
-#fng_wand_container select {
-    flex: 1;
-    min-width: 0;
+#fng_genre_btn_label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#fng_genre_panel {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 6px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.22));
+    background: var(--SmartThemeChatTintColor, #1c2026);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+#fng_genre_panel.fng_open {
+    display: flex;
+}
+
+.fng_search_wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+#fng_genre_search {
+    width: 100%;
+    padding: 4px 24px 4px 8px;
+    margin: 0;
+    font-size: 0.84em;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.28);
+}
+
+#fng_search_clear {
+    position: absolute;
+    right: 4px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    padding: 2px 5px;
     font-size: 0.85em;
+    display: none;
+}
+
+#fng_search_clear.fng_visible {
+    display: block;
+}
+
+#fng_group_pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.fng_group_pill {
+    padding: 2px 6px;
+    font-size: 0.72em;
+    border-radius: 4px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+    background: rgba(255, 255, 255, 0.04);
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.fng_group_pill:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.fng_group_pill.fng_active {
+    opacity: 1;
+    font-weight: 600;
+    border-color: var(--SmartThemeQuoteColor, #7aa2f7);
+    background: rgba(122, 162, 247, 0.22);
+}
+
+#fng_genre_list {
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 2px;
+}
+
+.fng_group_heading {
+    font-size: 0.74em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+    padding: 5px 4px 2px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.1));
+    margin-top: 2px;
+}
+
+.fng_genre_item {
+    width: 100%;
+    text-align: left;
+    padding: 4px 7px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.84em;
+    cursor: pointer;
+}
+
+.fng_genre_item:hover {
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.fng_genre_item.fng_selected {
+    font-weight: 600;
+    background: rgba(122, 162, 247, 0.26);
+}
+
+.fng_empty_msg {
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 0.82em;
+    opacity: 0.65;
+}
+
+.fng_gender_row {
+    display: flex;
+    gap: 4px;
+}
+
+.fng_gender_btn {
+    flex: 1;
     padding: 4px 6px;
     margin: 0;
+    font-size: 0.8em;
+    justify-content: center;
+    opacity: 0.78;
 }
 
-#fng_genre_select {
-    flex: 1.6 !important;
+.fng_gender_btn.fng_active {
+    opacity: 1;
+    font-weight: 600;
+    border-color: var(--SmartThemeQuoteColor, #7aa2f7);
+    background: rgba(122, 162, 247, 0.22);
 }
 
-#fng_gender_select:disabled {
-    opacity: 0.45;
+.fng_gender_btn:disabled {
+    opacity: 0.35;
     cursor: not-allowed;
 }
 
 #fng_wand_container .fng_actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 #fng_generate_btn {
-    padding: 5px 10px;
-    font-size: 0.85em;
+    padding: 5px 9px;
+    font-size: 0.84em;
     white-space: nowrap;
     margin: 0;
 }
@@ -56,11 +210,11 @@
 #fng_result_box {
     flex: 1;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px 7px;
     border-radius: 4px;
     border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.2));
-    background: var(--SmartThemeBlurTintColor, rgba(0, 0, 0, 0.25));
-    font-size: 0.9em;
+    background: var(--SmartThemeBlurTintColor, rgba(0, 0, 0, 0.28));
+    font-size: 0.86em;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -71,6 +225,6 @@
 
 #fng_wand_container .fng_icon_btn {
     padding: 5px 7px;
-    font-size: 0.85em;
+    font-size: 0.84em;
     margin: 0;
 }
