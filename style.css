@@ -1,0 +1,76 @@
+#fng_wand_container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    margin-top: 4px;
+    border-top: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15));
+    min-width: 240px;
+    cursor: default;
+}
+
+#fng_wand_container .fng_header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+#fng_wand_container .fng_controls {
+    display: flex;
+    gap: 6px;
+}
+
+#fng_wand_container select {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85em;
+    padding: 4px 6px;
+    margin: 0;
+}
+
+#fng_genre_select {
+    flex: 1.6 !important;
+}
+
+#fng_gender_select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#fng_wand_container .fng_actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#fng_generate_btn {
+    padding: 5px 10px;
+    font-size: 0.85em;
+    white-space: nowrap;
+    margin: 0;
+}
+
+#fng_result_box {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.2));
+    background: var(--SmartThemeBlurTintColor, rgba(0, 0, 0, 0.25));
+    font-size: 0.9em;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: all;
+    text-align: center;
+}
+
+#fng_wand_container .fng_icon_btn {
+    padding: 5px 7px;
+    font-size: 0.85em;
+    margin: 0;
+}
