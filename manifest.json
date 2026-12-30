@@ -1,12 +1,10 @@
 {
-    "display_name": "Fantasy Name Generator",
-    "loading_order": 10,
+    "display_name": "Fantasy Name Generators",
+    "loading_order": 100,
     "requires": [],
     "optional": [],
-    "dependencies": [],
     "js": "index.js",
     "css": "style.css",
-    "author": "Custom",
-    "version": "1.1.0",
-    "auto_update": false
+    "author": "Custom Extension",
+    "version": "1.0.0"
 }
